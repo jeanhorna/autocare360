@@ -19,7 +19,7 @@ import java.util.Optional;
 
 @Slf4j
 @Service
-public class JwtService {
+public final class JwtService {
 
     private static final String CLAIM_ID = "id";
     private static final String CLAIM_ROL = "rol";

@@ -12,7 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Crea el usuario ADMINISTRADOR inicial si no existe. */
+/** Crea el usuario ADMINISTRADOR inicial si no existe y si se definio ADMIN_PASSWORD. */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -28,6 +28,10 @@ public class DataInitializer implements ApplicationRunner {
         String correo = StringUtils.lowerCase(StringUtils.trim(adminProperties.correo()));
         if (usuarioDao.existsByCorreoIgnoreCase(correo)) {
             log.debug("Administrador inicial ya existe: {}", correo);
+            return;
+        }
+        if (StringUtils.isBlank(adminProperties.password())) {
+            log.warn("ADMIN_PASSWORD no esta definido: no se crea el administrador inicial");
             return;
         }
         usuarioDao.save(Usuario.builder()

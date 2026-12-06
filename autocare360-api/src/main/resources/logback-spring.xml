@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Logs de Auto Care 360
+  - dev : consola legible + archivo JSON
+  - test: solo consola, nivel WARN (pruebas silenciosas)
+  - prod: archivo JSON rotativo (para monitoreo) + consola solo con advertencias
+  Carpeta de logs: variable de entorno LOG_PATH (por defecto ./logs)
+-->
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+
+    <springProperty scope="context" name="APP" source="spring.application.name" defaultValue="autocare360-api"/>
+    <property name="LOG_DIR" value="${LOG_PATH:-logs}"/>
+
+    <!-- Consola legible: fecha, nivel, id de peticion, usuario, clase y mensaje -->
+    <appender name="CONSOLA" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%X{requestId:-}] [usr:%X{usuario:-}] %logger{36} - %msg%n</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- Archivo JSON estructurado: un evento por linea, rotacion diaria y por tamano -->
+    <appender name="ARCHIVO_JSON" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/autocare360.json</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/autocare360.%d{yyyy-MM-dd}.%i.json.gz</fileNamePattern>
+            <maxFileSize>20MB</maxFileSize>
+            <maxHistory>30</maxHistory>
+            <totalSizeCap>1GB</totalSizeCap>
+        </rollingPolicy>
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <timeZone>America/Lima</timeZone>
+        </encoder>
+    </appender>
+
+    <!-- Escritura asincrona para no afectar el tiempo de respuesta (RNF-01) -->
+    <appender name="ASYNC_JSON" class="ch.qos.logback.classic.AsyncAppender">
+        <appender-ref ref="ARCHIVO_JSON"/>
+        <neverBlock>true</neverBlock>
+    </appender>
+
+    <springProfile name="dev">
+        <logger name="com.autocare360.api" level="DEBUG"/>
+        <root level="INFO">
+            <appender-ref ref="CONSOLA"/>
+            <appender-ref ref="ASYNC_JSON"/>
+        </root>
+    </springProfile>
+
+    <springProfile name="test">
+        <root level="WARN">
+            <appender-ref ref="CONSOLA"/>
+        </root>
+    </springProfile>
+
+    <springProfile name="prod &amp; !test">
+        <logger name="com.autocare360.api" level="INFO"/>
+        <logger name="org.hibernate.SQL" level="WARN"/>
+        <root level="WARN">
+            <appender-ref ref="CONSOLA"/>
+            <appender-ref ref="ASYNC_JSON"/>
+        </root>
+    </springProfile>
+</configuration>

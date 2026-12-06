@@ -18,6 +18,10 @@ public enum CodigoError {
     ERROR_INTERNO("GEN-500", HttpStatus.INTERNAL_SERVER_ERROR, "Error interno del servidor"),
     VALIDACION("VAL-001", HttpStatus.BAD_REQUEST, "Datos de entrada invalidos"),
 
+    // ===== Seguridad =====
+    DEMASIADOS_INTENTOS("SEG-001", HttpStatus.TOO_MANY_REQUESTS,
+            "Demasiados intentos fallidos. Intente nuevamente en unos minutos"),
+
     // ===== Usuarios =====
     CORREO_DUPLICADO("USR-001", HttpStatus.CONFLICT, "El correo ya se encuentra registrado"),
 

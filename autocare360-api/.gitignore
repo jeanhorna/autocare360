@@ -31,3 +31,10 @@ build/
 
 ### VS Code ###
 .vscode/
+
+
+### Configuracion local con secretos (no versionar) ###
+src/main/resources/application-dev.properties
+
+### Logs ###
+logs/

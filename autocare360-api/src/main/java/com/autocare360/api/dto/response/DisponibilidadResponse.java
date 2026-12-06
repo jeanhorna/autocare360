@@ -11,4 +11,8 @@ public record DisponibilidadResponse(
         Integer duracionEstimadaMin,
         List<BahiaDisponibleResponse> bahias
 ) {
+    /** Copia inmutable: la respuesta no puede modificarse despues de creada. */
+    public DisponibilidadResponse {
+        bahias = List.copyOf(bahias);
+    }
 }

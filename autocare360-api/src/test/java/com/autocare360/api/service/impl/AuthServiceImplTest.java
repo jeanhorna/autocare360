@@ -4,8 +4,11 @@ import com.autocare360.api.dto.request.LoginRequest;
 import com.autocare360.api.dto.request.RegistroRequest;
 import com.autocare360.api.dto.response.AuthResponse;
 import com.autocare360.api.dto.response.UsuarioResponse;
+import com.autocare360.api.exception.CodigoError;
+import com.autocare360.api.exception.NegocioException;
 import com.autocare360.api.model.enums.Rol;
 import com.autocare360.api.security.JwtService;
+import com.autocare360.api.security.ProteccionFuerzaBruta;
 import com.autocare360.api.security.TokenGenerado;
 import com.autocare360.api.security.UsuarioPrincipal;
 import com.autocare360.api.service.UsuarioService;
@@ -15,14 +18,17 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 
 import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -34,6 +40,8 @@ class AuthServiceImplTest {
     private JwtService jwtService;
     @Mock
     private UsuarioService usuarioService;
+    @Mock
+    private ProteccionFuerzaBruta proteccionFuerzaBruta;
     @InjectMocks
     private AuthServiceImpl authService;
 
@@ -55,6 +63,26 @@ class AuthServiceImplTest {
         assertThat(response.tipo()).isEqualTo("Bearer");
         assertThat(response.usuario().correo()).isEqualTo("ana@test.com");
         verify(authenticationManager).authenticate(argThat(auth -> "ana@test.com".equals(auth.getName())));
+        verify(proteccionFuerzaBruta).registrarExito("ana@test.com");
+    }
+
+    @Test
+    void loginFallidoRegistraElIntento() {
+        when(authenticationManager.authenticate(any())).thenThrow(new BadCredentialsException("Bad credentials"));
+
+        assertThatThrownBy(() -> authService.login(new LoginRequest("ana@test.com", "Incorrecta1")))
+                .isInstanceOf(BadCredentialsException.class);
+        verify(proteccionFuerzaBruta).registrarFallo("ana@test.com");
+    }
+
+    @Test
+    void loginBloqueadoNoConsultaLasCredenciales() {
+        when(proteccionFuerzaBruta.estaBloqueado("ana@test.com")).thenReturn(true);
+
+        assertThatThrownBy(() -> authService.login(new LoginRequest("ana@test.com", "Clave1234")))
+                .isInstanceOf(NegocioException.class)
+                .extracting("codigoError").isEqualTo(CodigoError.DEMASIADOS_INTENTOS);
+        verifyNoInteractions(authenticationManager);
     }
 
     @Test

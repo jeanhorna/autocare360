@@ -1,0 +1,7 @@
+# Copiar como application-dev.properties y completar con los valores locales
+spring.datasource.username=USUARIO_SQL
+spring.datasource.password=CONTRASENA_SQL
+app.jwt.secret=CLAVE_BASE64_DE_32_BYTES_O_MAS
+app.admin.password=CONTRASENA_ADMIN
+springdoc.api-docs.enabled=true
+springdoc.swagger-ui.enabled=true
