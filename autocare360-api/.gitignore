@@ -38,3 +38,7 @@ src/main/resources/application-dev.properties
 
 ### Logs ###
 logs/
+
+
+### Reportes generados por las tareas programadas ###
+reportes/

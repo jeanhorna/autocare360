@@ -89,4 +89,11 @@ public interface CitaDao extends JpaRepository<Cita, Integer> {
                            @Param("hasta") LocalDateTime hasta,
                            @Param("estado") EstadoCita estado,
                            @Param("idBahia") Integer idBahia);
+    
+
+    /** Monitoreo: cantidad de citas por estado. */
+    long countByEstadoCita(EstadoCita estadoCita);
+
+    /** Mantenimiento: citas en un estado cuya hora programada ya paso. */
+    List<Cita> findByEstadoCitaAndFechaHoraProgramadaBefore(EstadoCita estadoCita, LocalDateTime limite);
 }
