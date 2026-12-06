@@ -1,0 +1,36 @@
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+
+  mat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px;
+  }
+
+  span {
+    color: var(--mat-sys-on-surface-variant);
+    font: var(--mat-sys-label-large);
+  }
+
+  strong {
+    font: var(--mat-sys-headline-small);
+  }
+}
+
+.bloque {
+  margin-bottom: 16px;
+}
+
+.cita-encontrada {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--mat-sys-secondary-container);
+}

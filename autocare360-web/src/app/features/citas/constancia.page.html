@@ -1,0 +1,42 @@
+<section class="pagina-centrada">
+  @if (cargando()) {
+    <mat-progress-bar mode="indeterminate" />
+  } @else if (cita(); as cita) {
+    <mat-card appearance="outlined" class="constancia">
+      <div class="cabecera-constancia">
+        <mat-icon class="icono-ok">check_circle</mat-icon>
+        <h1>Constancia de cita</h1>
+        <p>Presenta este código en recepción el día de tu cita</p>
+        <div class="codigo">{{ cita.codigoCita }}</div>
+        <span class="estado" [class]="cita.estadoCita">{{ cita.estadoCita | etiqueta }}</span>
+      </div>
+
+      <mat-card-content class="detalle">
+        <div><span>Fecha</span><strong>{{ cita.fechaHoraProgramada | date: 'fullDate' }}</strong></div>
+        <div>
+          <span>Horario</span>
+          <strong>{{ cita.fechaHoraProgramada | date: 'HH:mm' }} – {{ cita.fechaHoraFin | date: 'HH:mm' }}</strong>
+        </div>
+        <div><span>Servicio</span><strong>{{ cita.nombreServicio }}</strong></div>
+        <div><span>Bahía</span><strong>{{ cita.nombreBahia }}</strong></div>
+        <div><span>Vehículo</span><strong>{{ cita.placa }} · {{ cita.vehiculo }}</strong></div>
+        <div><span>Cliente</span><strong>{{ cita.cliente }}</strong></div>
+        <div><span>Costo estimado</span><strong>{{ cita.costoEstimado | currency: 'PEN' : 'S/ ' }}</strong></div>
+      </mat-card-content>
+
+      <mat-card-actions class="acciones no-imprimir" align="end">
+        <a matButton routerLink="/mis-citas">Mis citas</a>
+        <button matButton="tonal" (click)="imprimir()">
+          <mat-icon>print</mat-icon>
+          Imprimir
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  } @else {
+    <div class="vacio">
+      <mat-icon>search_off</mat-icon>
+      <p>No se encontró la cita solicitada.</p>
+      <a matButton routerLink="/mis-citas">Ver mis citas</a>
+    </div>
+  }
+</section>

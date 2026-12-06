@@ -1,0 +1,60 @@
+<mat-toolbar class="barra no-imprimir">
+  <a class="marca" routerLink="/">
+    <mat-icon>car_repair</mat-icon>
+    <span>Auto Care 360</span>
+  </a>
+
+  <nav class="enlaces">
+    <a matButton routerLink="/servicios" routerLinkActive="activo">Servicios</a>
+
+    @if (auth.usuario() && !auth.esPersonal()) {
+      <a matButton routerLink="/mis-vehiculos" routerLinkActive="activo">Mis vehículos</a>
+      <a matButton routerLink="/agendar" routerLinkActive="activo">Agendar</a>
+      <a matButton routerLink="/mis-citas" routerLinkActive="activo">Mis citas</a>
+    }
+
+    @if (auth.esPersonal()) {
+      <a matButton routerLink="/recepcion" routerLinkActive="activo">Recepción</a>
+    }
+
+    @if (auth.esAdmin()) {
+      <button matButton [matMenuTriggerFor]="menuAdmin">
+        Administración
+        <mat-icon iconPositionEnd>expand_more</mat-icon>
+      </button>
+      <mat-menu #menuAdmin="matMenu">
+        <a mat-menu-item routerLink="/admin/servicios"><mat-icon>build</mat-icon>Servicios</a>
+        <a mat-menu-item routerLink="/admin/bahias"><mat-icon>garage</mat-icon>Bahías</a>
+        <a mat-menu-item routerLink="/admin/usuarios"><mat-icon>group</mat-icon>Usuarios</a>
+      </mat-menu>
+    }
+  </nav>
+
+  <span class="espaciador"></span>
+
+  @if (auth.usuario(); as usuario) {
+    <button matButton [matMenuTriggerFor]="menuUsuario" class="usuario">
+      <mat-icon>account_circle</mat-icon>
+      {{ usuario.nombre }}
+    </button>
+    <mat-menu #menuUsuario="matMenu" xPosition="before">
+      <div class="info-usuario">
+        <strong>{{ usuario.nombre }} {{ usuario.apellido }}</strong>
+        <small>{{ usuario.correo }}</small>
+        <small>{{ usuario.rol | etiqueta }}</small>
+      </div>
+      <mat-divider />
+      <button mat-menu-item (click)="auth.cerrarSesion()">
+        <mat-icon>logout</mat-icon>
+        Cerrar sesión
+      </button>
+    </mat-menu>
+  } @else {
+    <a matButton routerLink="/login">Ingresar</a>
+    <a matButton="filled" routerLink="/registro">Registrarse</a>
+  }
+</mat-toolbar>
+
+<main>
+  <router-outlet />
+</main>

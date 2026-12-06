@@ -1,0 +1,44 @@
+<section class="pagina">
+  <header class="encabezado-pagina">
+    <div>
+      <h1>Catálogo de servicios</h1>
+      <p>Mantenimiento preventivo y correctivo con tiempos estimados de atención</p>
+    </div>
+    <a matButton="filled" routerLink="/agendar">
+      <mat-icon>event_available</mat-icon>
+      Agendar cita
+    </a>
+  </header>
+
+  @if (cargando()) {
+    <mat-progress-bar mode="indeterminate" />
+  } @else if (servicios().length === 0) {
+    <div class="vacio">
+      <mat-icon>build</mat-icon>
+      <p>Aún no hay servicios registrados.</p>
+    </div>
+  } @else {
+    <div class="grid-tarjetas">
+      @for (servicio of servicios(); track servicio.idServicio) {
+        <mat-card appearance="outlined" class="tarjeta-servicio">
+          <mat-card-header>
+            <mat-icon matCardAvatar class="icono-servicio">{{ icono(servicio) }}</mat-icon>
+            <mat-card-title>{{ servicio.nombreServicio }}</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <p>{{ servicio.descripcion || 'Servicio de mantenimiento vehicular.' }}</p>
+            <div class="datos-servicio">
+              <span class="dato"><mat-icon>schedule</mat-icon>{{ servicio.duracionEstimadaMin }} min</span>
+              <span class="dato"><mat-icon>payments</mat-icon>{{ servicio.costoEstimado | currency: 'PEN' : 'S/ ' }}</span>
+            </div>
+          </mat-card-content>
+          <mat-card-actions align="end">
+            <a matButton="tonal" routerLink="/agendar" [queryParams]="{ servicio: servicio.idServicio }">
+              Agendar este servicio
+            </a>
+          </mat-card-actions>
+        </mat-card>
+      }
+    </div>
+  }
+</section>

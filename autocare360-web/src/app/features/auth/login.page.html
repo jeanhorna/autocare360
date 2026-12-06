@@ -1,0 +1,57 @@
+<section class="pagina-centrada">
+  <mat-card class="tarjeta-auth" appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Iniciar sesión</mat-card-title>
+      <mat-card-subtitle>Accede para agendar y gestionar tus citas</mat-card-subtitle>
+    </mat-card-header>
+
+    @if (cargando()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    <form [formGroup]="form" (ngSubmit)="ingresar()" novalidate>
+      <mat-card-content class="columna-campos">
+        <mat-form-field appearance="outline">
+          <mat-label>Correo electrónico</mat-label>
+          <input matInput type="email" formControlName="correo" autocomplete="email" />
+          <mat-icon matSuffix>mail</mat-icon>
+          @if (form.controls.correo.hasError('required')) {
+            <mat-error>El correo es obligatorio</mat-error>
+          } @else if (form.controls.correo.hasError('email')) {
+            <mat-error>Formato de correo inválido</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Contraseña</mat-label>
+          <input
+            matInput
+            [type]="ocultarContrasena() ? 'password' : 'text'"
+            formControlName="contrasena"
+            autocomplete="current-password"
+          />
+          <button
+            matIconButton
+            matSuffix
+            type="button"
+            (click)="ocultarContrasena.set(!ocultarContrasena())"
+            [attr.aria-label]="ocultarContrasena() ? 'Mostrar contraseña' : 'Ocultar contraseña'"
+          >
+            <mat-icon>{{ ocultarContrasena() ? 'visibility' : 'visibility_off' }}</mat-icon>
+          </button>
+          @if (form.controls.contrasena.hasError('required')) {
+            <mat-error>La contraseña es obligatoria</mat-error>
+          }
+        </mat-form-field>
+      </mat-card-content>
+
+      <mat-card-actions class="acciones">
+        <button matButton="filled" type="submit" [disabled]="cargando()">
+          <mat-icon>login</mat-icon>
+          Ingresar
+        </button>
+        <a matButton routerLink="/registro">Crear una cuenta</a>
+      </mat-card-actions>
+    </form>
+  </mat-card>
+</section>

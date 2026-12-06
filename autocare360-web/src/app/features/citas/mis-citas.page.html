@@ -1,0 +1,57 @@
+<section class="pagina">
+  <header class="encabezado-pagina">
+    <div>
+      <h1>Mis citas</h1>
+      <p>Consulta tus próximas citas y tu historial de mantenimiento</p>
+    </div>
+    <a matButton="filled" routerLink="/agendar">
+      <mat-icon>add</mat-icon>
+      Nueva cita
+    </a>
+  </header>
+
+  @if (cargando()) {
+    <mat-progress-bar mode="indeterminate" />
+  } @else {
+    <mat-tab-group>
+      <mat-tab [label]="'Próximas (' + proximas().length + ')'">
+        <ng-container *ngTemplateOutlet="listaCitas; context: { $implicit: proximas() }" />
+      </mat-tab>
+      <mat-tab [label]="'Historial (' + historial().length + ')'">
+        <ng-container *ngTemplateOutlet="listaCitas; context: { $implicit: historial() }" />
+      </mat-tab>
+    </mat-tab-group>
+  }
+
+  <ng-template #listaCitas let-citas>
+    @if (citas.length === 0) {
+      <div class="vacio">
+        <mat-icon>event_note</mat-icon>
+        <p>No hay citas en esta sección.</p>
+      </div>
+    } @else {
+      <div class="lista-citas">
+        @for (cita of citas; track cita.idCita) {
+          <mat-card appearance="outlined">
+            <mat-card-header>
+              <mat-card-title>{{ cita.nombreServicio }}</mat-card-title>
+              <mat-card-subtitle>#{{ cita.codigoCita }}</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content class="datos-cita">
+              <span class="dato"><mat-icon>event</mat-icon>{{ cita.fechaHoraProgramada | date: 'EEEE d MMM, HH:mm' }}</span>
+              <span class="dato"><mat-icon>directions_car</mat-icon>{{ cita.placa }}</span>
+              <span class="dato"><mat-icon>garage</mat-icon>{{ cita.nombreBahia }}</span>
+              <span class="estado" [class]="cita.estadoCita">{{ cita.estadoCita | etiqueta }}</span>
+            </mat-card-content>
+            <mat-card-actions align="end">
+              @if (esCitaActiva(cita.estadoCita)) {
+                <button matButton (click)="cancelar(cita)">Cancelar</button>
+              }
+              <a matButton="tonal" [routerLink]="['/citas', cita.codigoCita]">Ver constancia</a>
+            </mat-card-actions>
+          </mat-card>
+        }
+      </div>
+    }
+  </ng-template>
+</section>

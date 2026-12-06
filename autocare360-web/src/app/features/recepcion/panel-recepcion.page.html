@@ -1,0 +1,163 @@
+<section class="pagina">
+  <header class="encabezado-pagina">
+    <div>
+      <h1>Panel de recepción</h1>
+      <p>Citas programadas del día: valida códigos y actualiza el estado de cada atención</p>
+    </div>
+    <button matButton="filled" (click)="descargarExcel()" [disabled]="descargando()">
+      <mat-icon>download</mat-icon>
+      Descargar Excel
+    </button>
+  </header>
+
+  <!-- ===== Indicadores ===== -->
+  <div class="indicadores">
+    <mat-card appearance="outlined"><span>Total</span><strong>{{ resumen().total }}</strong></mat-card>
+    <mat-card appearance="outlined"><span>Pendientes</span><strong>{{ resumen().pendientes }}</strong></mat-card>
+    <mat-card appearance="outlined"><span>Confirmadas</span><strong>{{ resumen().confirmadas }}</strong></mat-card>
+    <mat-card appearance="outlined"><span>Finalizadas</span><strong>{{ resumen().finalizadas }}</strong></mat-card>
+    <mat-card appearance="outlined">
+      <span>Ingreso estimado</span>
+      <strong>{{ resumen().ingreso | currency: 'PEN' : 'S/ ' }}</strong>
+    </mat-card>
+  </div>
+
+  <!-- ===== Validar codigo ===== -->
+  <mat-card appearance="outlined" class="bloque">
+    <mat-card-content>
+      <form class="fila-campos" [formGroup]="busqueda" (ngSubmit)="validarCodigo()" novalidate>
+        <mat-form-field appearance="outline">
+          <mat-label>Código de constancia</mat-label>
+          <input matInput formControlName="codigo" placeholder="AC-20261120-X7K2" class="mayusculas" />
+          <mat-icon matPrefix>qr_code_2</mat-icon>
+        </mat-form-field>
+        <div class="acciones">
+          <button matButton="tonal" type="submit">
+            <mat-icon>search</mat-icon>
+            Validar código
+          </button>
+          @if (citaEncontrada()) {
+            <button matButton type="button" (click)="limpiarBusqueda()">Limpiar</button>
+          }
+        </div>
+      </form>
+
+      @if (citaEncontrada(); as cita) {
+        <div class="cita-encontrada">
+          <div>
+            <strong>{{ cita.codigoCita }}</strong> · {{ cita.cliente }} · {{ cita.placa }} ({{ cita.vehiculo }})
+            <br />
+            {{ cita.nombreServicio }} · {{ cita.nombreBahia }} ·
+            {{ cita.fechaHoraProgramada | date: 'dd/MM/yyyy HH:mm' }}
+          </div>
+          <span class="estado" [class]="cita.estadoCita">{{ cita.estadoCita | etiqueta }}</span>
+          <div class="acciones">
+            @for (accion of acciones(cita); track accion.estado) {
+              <button matButton="outlined" (click)="cambiarEstado(cita, accion.estado)">
+                <mat-icon>{{ accion.icono }}</mat-icon>
+                {{ accion.texto }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <!-- ===== Filtros ===== -->
+  <form [formGroup]="filtros" class="fila-campos">
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha</mat-label>
+      <input matInput [matDatepicker]="selectorFecha" formControlName="fecha" />
+      <mat-datepicker-toggle matIconSuffix [for]="selectorFecha" />
+      <mat-datepicker #selectorFecha />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Estado</mat-label>
+      <mat-select formControlName="estado">
+        <mat-option [value]="null">Todos</mat-option>
+        @for (estado of estados; track estado) {
+          <mat-option [value]="estado">{{ estado | etiqueta }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Bahía</mat-label>
+      <mat-select formControlName="idBahia">
+        <mat-option [value]="null">Todas</mat-option>
+        @for (bahia of bahias(); track bahia.idBahia) {
+          <mat-option [value]="bahia.idBahia">{{ bahia.nombreBahia }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </form>
+
+  <!-- ===== Tabla de citas ===== -->
+  @if (cargando()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (citas().length === 0 && !cargando()) {
+    <div class="vacio">
+      <mat-icon>event_available</mat-icon>
+      <p>No hay citas para los filtros seleccionados.</p>
+    </div>
+  } @else {
+    <div class="tabla-contenedor">
+      <table mat-table [dataSource]="citas()">
+        <ng-container matColumnDef="hora">
+          <th mat-header-cell *matHeaderCellDef>Hora</th>
+          <td mat-cell *matCellDef="let cita">
+            {{ cita.fechaHoraProgramada | date: 'HH:mm' }} – {{ cita.fechaHoraFin | date: 'HH:mm' }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="codigo">
+          <th mat-header-cell *matHeaderCellDef>Código</th>
+          <td mat-cell *matCellDef="let cita">{{ cita.codigoCita }}</td>
+        </ng-container>
+        <ng-container matColumnDef="cliente">
+          <th mat-header-cell *matHeaderCellDef>Cliente</th>
+          <td mat-cell *matCellDef="let cita">{{ cita.cliente }}</td>
+        </ng-container>
+        <ng-container matColumnDef="vehiculo">
+          <th mat-header-cell *matHeaderCellDef>Vehículo</th>
+          <td mat-cell *matCellDef="let cita">
+            <strong>{{ cita.placa }}</strong><br /><small>{{ cita.vehiculo }}</small>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="servicio">
+          <th mat-header-cell *matHeaderCellDef>Servicio</th>
+          <td mat-cell *matCellDef="let cita">{{ cita.nombreServicio }}</td>
+        </ng-container>
+        <ng-container matColumnDef="bahia">
+          <th mat-header-cell *matHeaderCellDef>Bahía</th>
+          <td mat-cell *matCellDef="let cita">{{ cita.nombreBahia }}</td>
+        </ng-container>
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef>Estado</th>
+          <td mat-cell *matCellDef="let cita">
+            <span class="estado" [class]="cita.estadoCita">{{ cita.estadoCita | etiqueta }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef>Acciones</th>
+          <td mat-cell *matCellDef="let cita">
+            @for (accion of acciones(cita); track accion.estado) {
+              <button
+                matIconButton
+                [matTooltip]="accion.texto"
+                [attr.aria-label]="accion.texto"
+                (click)="cambiarEstado(cita, accion.estado)"
+              >
+                <mat-icon>{{ accion.icono }}</mat-icon>
+              </button>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+      </table>
+    </div>
+  }
+</section>

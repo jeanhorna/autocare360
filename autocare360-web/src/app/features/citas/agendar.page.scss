@@ -1,0 +1,77 @@
+.agenda {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 16px;
+  align-items: start;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.agenda-principal {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.horarios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.horario {
+  min-width: 72px;
+  padding: 8px 12px;
+  border: 1px solid var(--mat-sys-outline);
+  border-radius: 8px;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-label-large);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+
+  &:hover {
+    background: var(--mat-sys-surface-container-high);
+  }
+
+  &.seleccionado {
+    border-color: var(--mat-sys-primary);
+    background: var(--mat-sys-primary);
+    color: var(--mat-sys-on-primary);
+  }
+}
+
+.sin-horarios {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.resumen {
+  position: sticky;
+  top: 88px;
+}
+
+.lista-resumen {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  span {
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  strong {
+    text-align: right;
+  }
+}
+
+.ancho-completo {
+  width: 100%;
+}

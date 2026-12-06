@@ -1,0 +1,148 @@
+<section class="pagina">
+  <header class="encabezado-pagina">
+    <div>
+      <h1>Agendar cita</h1>
+      <p>Elige tu vehículo, el servicio y la fecha; luego selecciona un horario libre</p>
+    </div>
+  </header>
+
+  @if (cargandoDatos()) {
+    <mat-progress-bar mode="indeterminate" />
+  } @else if (vehiculos().length === 0) {
+    <div class="vacio">
+      <mat-icon>directions_car</mat-icon>
+      <p>Primero registra un vehículo para poder agendar.</p>
+      <a matButton="filled" routerLink="/mis-vehiculos">Registrar vehículo</a>
+    </div>
+  } @else {
+    <div class="agenda">
+      <div class="agenda-principal">
+        <!-- ===== Filtros ===== -->
+        <mat-card appearance="outlined">
+          <mat-card-content>
+            <form [formGroup]="form" class="fila-campos" novalidate>
+              <mat-form-field appearance="outline">
+                <mat-label>Vehículo</mat-label>
+                <mat-select formControlName="placa">
+                  @for (vehiculo of vehiculos(); track vehiculo.placa) {
+                    <mat-option [value]="vehiculo.placa">
+                      {{ vehiculo.placa }} · {{ vehiculo.marca }} {{ vehiculo.modelo }}
+                    </mat-option>
+                  }
+                </mat-select>
+                <mat-icon matPrefix>directions_car</mat-icon>
+                @if (form.controls.placa.invalid) {
+                  <mat-error>Selecciona un vehículo</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Servicio</mat-label>
+                <mat-select formControlName="idServicio">
+                  @for (servicio of servicios(); track servicio.idServicio) {
+                    <mat-option [value]="servicio.idServicio">
+                      {{ servicio.nombreServicio }} ({{ servicio.duracionEstimadaMin }} min)
+                    </mat-option>
+                  }
+                </mat-select>
+                <mat-icon matPrefix>build</mat-icon>
+                @if (form.controls.idServicio.invalid) {
+                  <mat-error>Selecciona un servicio</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Fecha</mat-label>
+                <input matInput [matDatepicker]="selectorFecha" [min]="fechaMinima" formControlName="fecha" />
+                <mat-datepicker-toggle matIconSuffix [for]="selectorFecha" />
+                <mat-datepicker #selectorFecha />
+                @if (form.controls.fecha.invalid) {
+                  <mat-error>Selecciona una fecha válida</mat-error>
+                }
+              </mat-form-field>
+            </form>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- ===== Calendario de bahias ===== -->
+        @if (cargandoDisponibilidad()) {
+          <mat-progress-bar mode="indeterminate" />
+        }
+
+        @if (disponibilidad(); as disponibilidad) {
+          @if (totalHorarios() === 0) {
+            <div class="vacio">
+              <mat-icon>event_busy</mat-icon>
+              <p>No hay horarios libres para esta fecha. Prueba con otro día.</p>
+            </div>
+          } @else {
+            @for (bahia of disponibilidad.bahias; track bahia.idBahia) {
+              <mat-card appearance="outlined" class="bahia">
+                <mat-card-header>
+                  <mat-icon matCardAvatar class="icono-servicio">garage</mat-icon>
+                  <mat-card-title>{{ bahia.nombreBahia }}</mat-card-title>
+                  <mat-card-subtitle>{{ bahia.horariosLibres.length }} horarios libres</mat-card-subtitle>
+                </mat-card-header>
+                <mat-card-content>
+                  @if (bahia.horariosLibres.length === 0) {
+                    <p class="sin-horarios">Sin horarios libres</p>
+                  } @else {
+                    <div class="horarios">
+                      @for (hora of bahia.horariosLibres; track hora) {
+                        <button
+                          type="button"
+                          class="horario"
+                          [class.seleccionado]="estaSeleccionado(bahia, hora)"
+                          [attr.aria-pressed]="estaSeleccionado(bahia, hora)"
+                          (click)="seleccionar(bahia, hora)"
+                        >
+                          {{ horaCorta(hora) }}
+                        </button>
+                      }
+                    </div>
+                  }
+                </mat-card-content>
+              </mat-card>
+            }
+          }
+        } @else if (!cargandoDisponibilidad()) {
+          <div class="vacio">
+            <mat-icon>calendar_month</mat-icon>
+            <p>Selecciona un servicio y una fecha para ver la disponibilidad.</p>
+          </div>
+        }
+      </div>
+
+      <!-- ===== Resumen ===== -->
+      <aside>
+        <mat-card appearance="outlined" class="resumen">
+          <mat-card-header>
+            <mat-card-title>Resumen de tu cita</mat-card-title>
+          </mat-card-header>
+          <mat-card-content class="lista-resumen">
+            <div><span>Vehículo</span><strong>{{ vehiculoElegido()?.placa ?? '—' }}</strong></div>
+            <div><span>Servicio</span><strong>{{ servicioElegido()?.nombreServicio ?? '—' }}</strong></div>
+            <div><span>Fecha</span><strong>{{ (form.controls.fecha.value | date: 'fullDate') ?? '—' }}</strong></div>
+            <div><span>Hora</span><strong>{{ seleccion()?.hora ?? '—' }}</strong></div>
+            <div><span>Bahía</span><strong>{{ seleccion()?.nombreBahia ?? '—' }}</strong></div>
+            <div>
+              <span>Costo estimado</span>
+              <strong>{{ (servicioElegido()?.costoEstimado | currency: 'PEN' : 'S/ ') ?? '—' }}</strong>
+            </div>
+          </mat-card-content>
+          <mat-card-actions>
+            <button
+              matButton="filled"
+              class="ancho-completo"
+              (click)="confirmarReserva()"
+              [disabled]="!seleccion() || form.invalid || reservando()"
+            >
+              <mat-icon>event_available</mat-icon>
+              Confirmar reserva
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      </aside>
+    </div>
+  }
+</section>

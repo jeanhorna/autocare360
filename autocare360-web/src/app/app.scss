@@ -1,0 +1,47 @@
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  flex-wrap: wrap;
+  gap: 4px;
+  height: auto;
+  min-height: 64px;
+  padding: 8px 16px;
+  background: var(--mat-sys-surface-container);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 16px;
+  color: var(--mat-sys-primary);
+  font: var(--mat-sys-title-large);
+  text-decoration: none;
+}
+
+.enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.activo {
+  background: var(--mat-sys-secondary-container);
+}
+
+.espaciador {
+  flex: 1 1 auto;
+}
+
+.info-usuario {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 16px 12px;
+
+  small {
+    color: var(--mat-sys-on-surface-variant);
+  }
+}

@@ -1,0 +1,158 @@
+<section class="pagina-centrada">
+  <mat-card class="tarjeta-registro" appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Crear cuenta</mat-card-title>
+      <mat-card-subtitle>Registra tus datos y tu vehículo para agendar en línea</mat-card-subtitle>
+    </mat-card-header>
+
+    @if (cargando()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    <mat-card-content>
+      <mat-stepper linear #stepper>
+        <!-- ===== Paso 1: datos personales ===== -->
+        <mat-step [stepControl]="datos" label="Tus datos">
+          <form [formGroup]="datos" class="paso" novalidate>
+            <div class="fila-campos">
+              <mat-form-field appearance="outline">
+                <mat-label>Nombre</mat-label>
+                <input matInput formControlName="nombre" autocomplete="given-name" />
+                @if (datos.controls.nombre.hasError('required')) {
+                  <mat-error>El nombre es obligatorio</mat-error>
+                }
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Apellido</mat-label>
+                <input matInput formControlName="apellido" autocomplete="family-name" />
+                @if (datos.controls.apellido.hasError('required')) {
+                  <mat-error>El apellido es obligatorio</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+            <div class="fila-campos">
+              <mat-form-field appearance="outline">
+                <mat-label>Correo electrónico</mat-label>
+                <input matInput type="email" formControlName="correo" autocomplete="email" />
+                @if (datos.controls.correo.hasError('required')) {
+                  <mat-error>El correo es obligatorio</mat-error>
+                } @else if (datos.controls.correo.hasError('email')) {
+                  <mat-error>Formato de correo inválido</mat-error>
+                } @else if (datos.controls.correo.hasError('servidor')) {
+                  <mat-error>{{ datos.controls.correo.getError('servidor') }}</mat-error>
+                }
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Teléfono (opcional)</mat-label>
+                <input matInput formControlName="telefono" autocomplete="tel" />
+                @if (datos.controls.telefono.hasError('pattern')) {
+                  <mat-error>Solo números, espacios, + y -</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+            <div class="fila-campos">
+              <mat-form-field appearance="outline">
+                <mat-label>Contraseña</mat-label>
+                <input matInput type="password" formControlName="contrasena" autocomplete="new-password" />
+                <mat-hint>Mínimo 8 caracteres, con letras y números</mat-hint>
+                @if (datos.controls.contrasena.hasError('required')) {
+                  <mat-error>La contraseña es obligatoria</mat-error>
+                } @else if (datos.controls.contrasena.hasError('contrasenaDebil')) {
+                  <mat-error>Mínimo 8 caracteres, con letras y números</mat-error>
+                }
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Confirmar contraseña</mat-label>
+                <input matInput type="password" formControlName="confirmarContrasena" autocomplete="new-password" />
+                @if (datos.controls.confirmarContrasena.hasError('required')) {
+                  <mat-error>Confirma tu contraseña</mat-error>
+                }
+              </mat-form-field>
+            </div>
+            @if (datos.hasError('noCoinciden') && datos.controls.confirmarContrasena.touched) {
+              <p class="error-formulario">Las contraseñas no coinciden</p>
+            }
+
+            <div class="acciones">
+              <button matButton="filled" matStepperNext type="button">
+                Siguiente
+                <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+              </button>
+              <a matButton routerLink="/login">Ya tengo cuenta</a>
+            </div>
+          </form>
+        </mat-step>
+
+        <!-- ===== Paso 2: vehiculo ===== -->
+        <mat-step label="Tu vehículo">
+          <div class="paso">
+            <mat-checkbox [checked]="incluirVehiculo()" (change)="incluirVehiculo.set($event.checked)">
+              Registrar mi vehículo ahora
+            </mat-checkbox>
+
+            @if (incluirVehiculo()) {
+              <form [formGroup]="vehiculo" novalidate>
+                <div class="fila-campos">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Placa</mat-label>
+                    <input matInput formControlName="placa" placeholder="ABC-123" class="mayusculas" />
+                    <mat-icon matSuffix>pin</mat-icon>
+                    @if (vehiculo.controls.placa.hasError('required')) {
+                      <mat-error>La placa es obligatoria</mat-error>
+                    } @else if (vehiculo.controls.placa.hasError('placa')) {
+                      <mat-error>Formato de placa inválido (ej. ABC-123)</mat-error>
+                    }
+                  </mat-form-field>
+                  <mat-form-field appearance="outline">
+                    <mat-label>Marca</mat-label>
+                    <input matInput formControlName="marca" placeholder="Toyota" />
+                    @if (vehiculo.controls.marca.hasError('required')) {
+                      <mat-error>La marca es obligatoria</mat-error>
+                    }
+                  </mat-form-field>
+                  <mat-form-field appearance="outline">
+                    <mat-label>Modelo</mat-label>
+                    <input matInput formControlName="modelo" placeholder="Yaris" />
+                    @if (vehiculo.controls.modelo.hasError('required')) {
+                      <mat-error>El modelo es obligatorio</mat-error>
+                    }
+                  </mat-form-field>
+                </div>
+                <div class="fila-campos">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Año</mat-label>
+                    <input matInput type="number" formControlName="anio" />
+                    @if (vehiculo.controls.anio.invalid) {
+                      <mat-error>Año entre 1950 y {{ anioMaximo }}</mat-error>
+                    }
+                  </mat-form-field>
+                  <mat-form-field appearance="outline">
+                    <mat-label>Kilometraje</mat-label>
+                    <input matInput type="number" formControlName="kilometraje" />
+                    <span matTextSuffix>km</span>
+                    @if (vehiculo.controls.kilometraje.invalid) {
+                      <mat-error>El kilometraje no puede ser negativo</mat-error>
+                    }
+                  </mat-form-field>
+                </div>
+              </form>
+            }
+
+            <div class="acciones">
+              <button matButton matStepperPrevious type="button">
+                <mat-icon>arrow_back</mat-icon>
+                Atrás
+              </button>
+              <button matButton="filled" type="button" (click)="registrar()" [disabled]="cargando()">
+                <mat-icon>how_to_reg</mat-icon>
+                Crear cuenta
+              </button>
+            </div>
+          </div>
+        </mat-step>
+      </mat-stepper>
+    </mat-card-content>
+  </mat-card>
+</section>

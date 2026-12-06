@@ -1,0 +1,43 @@
+<section class="pagina">
+  <header class="encabezado-pagina">
+    <div>
+      <h1>Mis vehículos</h1>
+      <p>Registra tus vehículos por placa para poder agendar citas</p>
+    </div>
+    <button matButton="filled" (click)="abrirFormulario()">
+      <mat-icon>add</mat-icon>
+      Registrar vehículo
+    </button>
+  </header>
+
+  @if (cargando()) {
+    <mat-progress-bar mode="indeterminate" />
+  } @else if (vehiculos().length === 0) {
+    <div class="vacio">
+      <mat-icon>directions_car</mat-icon>
+      <p>Aún no tienes vehículos registrados.</p>
+      <button matButton="tonal" (click)="abrirFormulario()">Registrar mi primer vehículo</button>
+    </div>
+  } @else {
+    <div class="grid-tarjetas">
+      @for (vehiculo of vehiculos(); track vehiculo.placa) {
+        <mat-card appearance="outlined">
+          <mat-card-header>
+            <mat-icon matCardAvatar class="icono-servicio">directions_car</mat-icon>
+            <mat-card-title>{{ vehiculo.placa }}</mat-card-title>
+            <mat-card-subtitle>{{ vehiculo.marca }} {{ vehiculo.modelo }}</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content class="datos-servicio">
+            <span class="dato"><mat-icon>calendar_month</mat-icon>{{ vehiculo.anio }}</span>
+            <span class="dato"><mat-icon>speed</mat-icon>{{ vehiculo.kilometraje | number }} km</span>
+          </mat-card-content>
+          <mat-card-actions align="end">
+            <button matButton (click)="darDeBaja(vehiculo)">Dar de baja</button>
+            <button matButton (click)="abrirFormulario(vehiculo)">Editar</button>
+            <a matButton="tonal" routerLink="/agendar">Agendar</a>
+          </mat-card-actions>
+        </mat-card>
+      }
+    </div>
+  }
+</section>
